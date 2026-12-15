@@ -32,9 +32,10 @@ var (
 // NOTE: When adding fields or structs, don't forget
 // to update the LoadConfig() mapping.
 type Config struct {
-	Debug       bool      `koanf:"debug"`
-	APISettings APIConfig `koanf:"api"`
-	DB          DBConfig  `koanf:"db"`
+	Debug       bool         `koanf:"debug"`
+	Secret      SecretConfig `koanf:"secret"`
+	APISettings APIConfig    `koanf:"api"`
+	DB          DBConfig     `koanf:"db"`
 }
 
 // Settings for REST API server
@@ -50,6 +51,10 @@ type APIConfig struct {
 // Settings for app database
 type DBConfig struct {
 	Path string `koanf:"path" path:"expand"`
+}
+
+type SecretConfig struct {
+	AppSecret string `koanf:"app_secret"`
 }
 
 // Determines the Koanf parser to use based on filetype
@@ -143,6 +148,9 @@ func LoadConfig(flagSet *pflag.FlagSet, configFile string) (*Config, error) {
 		},
 		"db": map[string]interface{}{
 			"path": "serverbeacon.sqlite3",
+		},
+		"secret": map[string]interface{}{
+			"app_secret": getEnvOrDefault(envPrefix+"APP_SECRET", ""),
 		},
 	}
 
@@ -267,13 +275,13 @@ func LoadConfig(flagSet *pflag.FlagSet, configFile string) (*Config, error) {
 // }
 
 // getEnvOrDefault gets an environment variable or returns the default value
-// func getEnvOrDefault(key, defaultValue string) string {
-// 	if value := os.Getenv(key); value != "" {
-// 		return value
-// 	}
+func getEnvOrDefault(key, defaultValue string) string {
+	if value := os.Getenv(key); value != "" {
+		return value
+	}
 
-// 	return defaultValue
-// }
+	return defaultValue
+}
 
 // Init loads and caches the config (call from entrypoints like cmd/root.go)
 func Init(flagSet *pflag.FlagSet, configFile string) error {

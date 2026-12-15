@@ -11,23 +11,25 @@ type User struct {
 }
 
 type Token struct {
-	ID        uint      `gorm:"primaryKey"`
-	UserID    uint      `gorm:"not null;index"`
-	User      User      `gorm:"constraint:OnDelete:CASCADE"`
-	Role      string    `gorm:"not null;index"`
-	TokenHash string    `gorm:"uniqueIndex;not null"`
-	CreatedAt time.Time `gorm:"not null"`
-	ExpiresAt *time.Time
-	RevokedAt *time.Time
+	ID              uint      `gorm:"primaryKey"`
+	UserID          uint      `gorm:"not null;index"`
+	User            User      `gorm:"constraint:OnDelete:CASCADE"`
+	Role            string    `gorm:"not null;index"`
+	TokenCipherText string    `gorm:"not null"`
+	TokenHash       string    `gorm:"uniqueIndex;not null"`
+	CreatedAt       time.Time `gorm:"not null"`
+	ExpiresAt       *time.Time
+	RevokedAt       *time.Time
 }
 
 type RegistrationCode struct {
-	ID            uint      `gorm:"primaryKey"`
-	CodeHash      string    `gorm:"uniqueIndex;not null"`
-	CreatedAt     time.Time `gorm:"not null"`
-	ExpiresAt     *time.Time
-	UsesRemaining int `gorm:"not null;default:1"`
-	RevokedAt     *time.Time
+	ID             uint      `gorm:"primaryKey"`
+	CodeCipherText string    `gorm:"not null"`
+	CodeHash       string    `gorm:"uniqueIndex;not null"`
+	CreatedAt      time.Time `gorm:"not null"`
+	ExpiresAt      *time.Time
+	UsesRemaining  int `gorm:"not null;default:1"`
+	RevokedAt      *time.Time
 }
 
 type BootstrapState struct {
